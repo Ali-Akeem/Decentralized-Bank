@@ -1,0 +1,54 @@
+import { Box, Button, Flex, GridItem, Heading, Icon, SimpleGrid, Spacer, Text, VStack } from "@chakra-ui/react"
+import {FaEthereum} from 'react-icons/fa'
+import {FaSearchDollar} from 'react-icons/fa'
+import {RiMoneyDollarCircleFill} from 'react-icons/ri'
+
+export default function Services(){
+  return (
+    <SimpleGrid columns={2} spacing={10}>
+      <Service heading='Deposit' text='Minimum deposit amount is 1ETH.'/>
+      <Service heading='Withdraw' text='Interest rate is 10% per second.'/>
+      <Service heading='Borrow' 
+        text='You can only borrow some ETH if you have deposited some ETH into Dbank, and you can only borrow once before you pay off debt.'
+      />
+      <Service heading='PayOff Loan' text='Interest rate is 10% per second.'/>
+      <GridItem colSpan={2} align='center'><Heading color='#211972' size='sm'>Peer2Peer Lending...</Heading></GridItem>
+      <P2P />
+    </SimpleGrid>
+  )
+}
+
+function Service({ heading, text}){
+  return(
+      <Box 
+        borderWidth='thin'
+        boxShadow='base' 
+        rounded='md' 
+        p={3} 
+        w='400px' h='auto'
+        _hover={{borderColor: '#E8963F'}}
+      >
+        <Flex>
+          <VStack align='start'>
+            <Heading size='sm' color='#211972'>{heading}</Heading>
+            <Text color='#211972' opacity={0.5}>{text}</Text>
+            <Button
+              color='#211972'
+              variant='outline'
+            >{heading}</Button>
+          </VStack>
+          <Spacer />
+          <Icon as={FaEthereum} color='#211972'/>
+        </Flex>
+      </Box>
+  )
+}
+
+function P2P(){
+  return(
+    <>
+      <Button leftIcon={<FaSearchDollar/>} colorScheme='whatsapp'>Need Money</Button>
+      <Button leftIcon={<RiMoneyDollarCircleFill/>} color='#211972'>Invest Money</Button>
+    </>
+  )
+}
