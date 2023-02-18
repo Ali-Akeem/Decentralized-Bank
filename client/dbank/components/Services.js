@@ -2,6 +2,8 @@ import { Box, Button, Flex, GridItem, Heading, Icon, SimpleGrid, Spacer, Text, V
 import {FaEthereum} from 'react-icons/fa'
 import {FaSearchDollar} from 'react-icons/fa'
 import {RiMoneyDollarCircleFill} from 'react-icons/ri'
+import { AccountContext } from "../Contexts/AccountContext"
+import { useContext } from "react"
 
 export default function Services(){
   return (
@@ -57,8 +59,19 @@ function Service({ heading, text, servicePage}){
 }
 
 function PayOffService({ heading, text}){
-  const payOffOnclick = () => {
-    
+
+  const {blockChainData} = useContext(AccountContext)
+  const payOffOnclick = async (e) => {
+    e.preventDefault()
+    if(blockChainData.dbank !== 'undefined'){
+      try {
+        const {ethBorrowed} = await blockChainData.dbank.methods.getBorrowersInformation().call()
+        console.log(ethBorrowed)
+        await blockChainData.dbank.methods.payOff().send({value: ethBorrowed.toString(), from: blockChainData.account})
+      } catch (error) {
+        console.log('Error, payoff: ', error)
+      }
+    }
   }
   return(
       <Box 

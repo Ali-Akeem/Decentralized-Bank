@@ -19,17 +19,19 @@ const Layout = ({ children }) => {
 
   useEffect(()=>{
       loadBlockChainData()
-  })
+  }, [blockChainData])
 
   const loadBlockChainData = async ()=> {
     if(typeof window.ethereum !== 'undefined'){
       const web3 = new Web3(window.ethereum)
       const netID = await web3.eth.net.getId()
       const accounts = await web3.eth.getAccounts()
+      setBlockChainData({...blockChainData, web3: web3, account: accounts[0]})
 
       if(typeof accounts[0] !== 'undefined'){
         const balance = await web3.eth.getBalance(accounts[0])
-        setBlockChainData({...blockChainData, web3: web3, account: accounts[0], balance:balance})
+        //balance is not updating
+        setBlockChainData({...blockChainData, balance: balance})
       }else{
         window.alert('Please login with MetaMask')
       }
@@ -42,6 +44,13 @@ const Layout = ({ children }) => {
       } catch (error) {
         console.log('Error', error)
         window.alert('Contracts not deployed to the current network')
+      }
+
+      try {
+        await blockChainData.dbank.methods.setUpBank().call()
+        console.log('After contracts are loaded: ', blockChainData)
+      } catch (error) {
+        console.log('Error, setting up bank: ', error)
       }
 
     }else{
