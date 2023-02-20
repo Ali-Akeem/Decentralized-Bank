@@ -1,20 +1,43 @@
 import { AccountContext } from "../Contexts/AccountContext"
-import { useContext } from "react"
+import { useState, useContext } from "react"
 import Form from "../components/Form"
+import web3 from "web3"
+import { useToast } from "@chakra-ui/react"
 
 const Withdraw = () => {
-    const {blockChainData} = useContext(AccountContext)
+  const [ amount, setAmount ] = useState(0)
+  const handleChange = (amount)=> setAmount(amount) 
+  const {account, dbank} = useContext(AccountContext)
 
-    const onClickHandler = async (e) => {
-        e.preventDefault()
-        if(blockChainData.dbank !== 'undefined'){
-            try {
-                await blockChainData.dbank.methods.withdraw().send({value: amount.toString(), from: blockChainData.account})
-            } catch (error) {
-               console.log('Error, withdraw: ', error) 
-            }
+  const toast = useToast()
+  const showToast = () => {
+    toast({
+      position: 'top',
+      variant: 'subtle',
+      title: 'Smart Contract Error!',
+      description: 'Oops!',
+      status: 'error',
+      isClosable: true,
+      duration: 9000,
+    })
+  }
+
+  const onClickHandler = async (e) => {
+    e.preventDefault()
+    if(dbank !== 'undefined'){
+        try {
+            const amountToWei = web3.utils.toWei(`${amount}`, 'ether').toString()
+            //const amountBigNumber = web3.utils.toBN(amountToWei).toString()
+            console.log(amountToWei)             
+            await dbank.methods.withdraw(amountToWei).send({from: account})
+        } catch (error) {
+           console.log('Error, withdraw: ', error) 
         }
+    }else {
+      showToast()
     }
+  } 
+    
 
   return (
     <Form 
@@ -22,6 +45,8 @@ const Withdraw = () => {
       text= 'Enter the amount you want to withdraw.'
       buttonName='Withdraw'
       handler={onClickHandler}
+      amount={amount}
+      formOnChange ={handleChange}
     />
   )
 }

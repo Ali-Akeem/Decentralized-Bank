@@ -1,4 +1,4 @@
-import { Box, Button, Flex, GridItem, Heading, Icon, SimpleGrid, Spacer, Text, VStack } from "@chakra-ui/react"
+import { Box, Button, Flex, GridItem, Heading, Icon, SimpleGrid, Spacer, Text, useToast, VStack } from "@chakra-ui/react"
 import {FaEthereum} from 'react-icons/fa'
 import {FaSearchDollar} from 'react-icons/fa'
 import {RiMoneyDollarCircleFill} from 'react-icons/ri'
@@ -60,17 +60,33 @@ function Service({ heading, text, servicePage}){
 
 function PayOffService({ heading, text}){
 
-  const {blockChainData} = useContext(AccountContext)
+  const {account, dbank} = useContext(AccountContext)
+
+  const toast = useToast()
+  const showToast = () => {
+    toast({
+      position: 'top',
+      variant: 'subtle',
+      title: 'Smart Contract Error!',
+      description: 'Oops!',
+      status: 'error',
+      isClosable: true,
+      duration: 9000,
+    })
+  }
+
   const payOffOnclick = async (e) => {
     e.preventDefault()
-    if(blockChainData.dbank !== 'undefined'){
+    if(dbank !== 'undefined'){
       try {
-        const {ethBorrowed} = await blockChainData.dbank.methods.getBorrowersInformation().call()
+        const {ethBorrowed} = await dbank?.methods.getBorrowersInformation().call()
         console.log(ethBorrowed)
-        await blockChainData.dbank.methods.payOff().send({value: ethBorrowed.toString(), from: blockChainData.account})
+        await dbank.methods.payOff().send({value: ethBorrowed.toString(), from: account})
       } catch (error) {
         console.log('Error, payoff: ', error)
       }
+    }else {
+      showToast()
     }
   }
   return(

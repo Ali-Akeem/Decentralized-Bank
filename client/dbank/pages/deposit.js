@@ -1,30 +1,39 @@
 import { AccountContext } from "../Contexts/AccountContext"
-import { useContext } from "react"
+import { useState, useContext } from "react"
 import Form from "../components/Form"
-import { useEffect, useState } from "react"
+import web3 from "web3"
+import { useToast } from "@chakra-ui/react"
+
 
 const Deposit = () => {
+  const [ amount, setAmount ] = useState(0)
+  const handleChange = (amount)=> setAmount(amount) 
  
-  const {blockChainData} = useContext(AccountContext)
+  const { account, dbank} = useContext(AccountContext)
   
-  useEffect(()=> {
-    if(blockChainData){
-      console.log(blockChainData)
-    }else {
-      console.log('Props did not reach destination')
-    }
-  })
-
+  const toast = useToast()
+  const showToast = () => {
+    toast({
+      position: 'top',
+      variant: 'subtle',
+      title: 'Smart Contract Error!',
+      description: 'Oops!',
+      status: 'error',
+      isClosable: true,
+      duration: 9000,
+    })
+  }
+  
   const onClickHandler = async (e)=>{
     e.preventDefault()
-    if(blockChainData.dbank !== 'undefined'){
+    if(dbank !== 'undefined'){
       try {
-        await blockChainData.dbank.methods.deposit().send({value: amount.toString(), from: blockChainData.account})
+        await dbank.methods?.deposit().send({value: web3.utils.toWei(`${amount}`, 'ether').toString(), from: account})
       } catch (error) {
         console.log('Error, deposit: ', error)
       }
     } else {
-      
+      showToast()
     }
   }
 
@@ -34,6 +43,8 @@ const Deposit = () => {
       text= 'Enter the amount you want to deposit.'
       buttonName='Deposit'
       handler={onClickHandler}
+      amount={amount}
+      formOnChange ={handleChange}
     />
   )
 }
