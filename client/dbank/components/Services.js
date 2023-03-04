@@ -3,7 +3,7 @@ import {FaEthereum} from 'react-icons/fa'
 import {FaSearchDollar} from 'react-icons/fa'
 import {RiMoneyDollarCircleFill} from 'react-icons/ri'
 import { AccountContext } from "../Contexts/AccountContext"
-import { useContext } from "react"
+import { useContext, useEffect, useState } from "react"
 
 export default function Services(){
   return (
@@ -61,6 +61,7 @@ function Service({ heading, text, servicePage}){
 function PayOffService({ heading, text}){
 
   const {account, dbank} = useContext(AccountContext)
+  const [ethBorrowed, setEthBorrowed] = useState('')
 
   const toast = useToast()
   const showToast = () => {
@@ -75,11 +76,25 @@ function PayOffService({ heading, text}){
     })
   }
 
+  useEffect(()=> {
+    getAccntInfo()
+  })
+
+  const getAccntInfo = async () => {
+    dbank?.methods.getBorrowersInformation().call({from: account}).then(
+      borrowersInfo => {
+        console.log(borrowersInfo[0])
+        setEthBorrowed(borrowersInfo[0])
+      }).catch( err => {
+        console.log(err)
+      })
+  }
+
   const payOffOnclick = async (e) => {
+    console.log(dbank)
     e.preventDefault()
     if(dbank !== 'undefined'){
       try {
-        const {ethBorrowed} = await dbank?.methods.getBorrowersInformation().call()
         console.log(ethBorrowed)
         await dbank.methods.payOff().send({value: ethBorrowed.toString(), from: account})
       } catch (error) {
@@ -118,8 +133,8 @@ function PayOffService({ heading, text}){
 function P2P(){
   return(
     <>
-      <Button leftIcon={<FaSearchDollar/>} colorScheme='whatsapp'>Need Money</Button>
-      <Button leftIcon={<RiMoneyDollarCircleFill/>} color='#211972'>Invest Money</Button>
+      <Button leftIcon={<FaSearchDollar/>} colorScheme='whatsapp' as='a' href='/p2pborrow'>Need Money</Button>
+      <Button leftIcon={<RiMoneyDollarCircleFill/>} colorScheme='facebook' as='a' href='/p2pinvest'>Invest Money</Button>
     </>
   )
 }

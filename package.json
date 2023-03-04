@@ -13,17 +13,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@chakra-ui/icons": "^2.0.17",
-    "@chakra-ui/react": "^2.4.9",
-    "@emotion/react": "^11.10.5",
-    "@emotion/styled": "^11.10.5",
     "@openzeppelin/contracts": "^4.8.0",
     "bignumber.js": "^9.1.1",
     "chai": "^4.3.7",
     "chai-as-promised": "^7.1.1",
     "chai-bignumber": "^3.1.0",
-    "framer-motion": "^9.0.2",
-    "react-icons": "^4.7.1",
     "web3": "^1.8.1"
   },
   "devDependencies": {

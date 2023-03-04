@@ -18,7 +18,8 @@
         }
       ],
       "stateMutability": "view",
-      "type": "function"
+      "type": "function",
+      "constant": true
     },
     {
       "inputs": [
@@ -67,7 +68,8 @@
         }
       ],
       "stateMutability": "view",
-      "type": "function"
+      "type": "function",
+      "constant": true
     },
     {
       "inputs": [
@@ -116,7 +118,8 @@
         }
       ],
       "stateMutability": "view",
-      "type": "function"
+      "type": "function",
+      "constant": true
     },
     {
       "inputs": [
@@ -135,7 +138,8 @@
         }
       ],
       "stateMutability": "view",
-      "type": "function"
+      "type": "function",
+      "constant": true
     },
     {
       "inputs": [
@@ -184,7 +188,8 @@
         }
       ],
       "stateMutability": "view",
-      "type": "function"
+      "type": "function",
+      "constant": true
     },
     {
       "inputs": [
@@ -255,7 +260,8 @@
       "name": "sendETHtoContract",
       "outputs": [],
       "stateMutability": "payable",
-      "type": "function"
+      "type": "function",
+      "payable": true
     },
     {
       "inputs": [],
@@ -305,7 +311,8 @@
         }
       ],
       "stateMutability": "view",
-      "type": "function"
+      "type": "function",
+      "constant": true
     },
     {
       "inputs": [],
@@ -355,7 +362,8 @@
         }
       ],
       "stateMutability": "view",
-      "type": "function"
+      "type": "function",
+      "constant": true
     },
     {
       "inputs": [],
@@ -405,7 +413,8 @@
         }
       ],
       "stateMutability": "view",
-      "type": "function"
+      "type": "function",
+      "constant": true
     },
     {
       "inputs": [
@@ -10129,12 +10138,13 @@
     "5777": {
       "events": {},
       "links": {},
-      "address": "0xC0dcF8CDB0A7c1bADC3ddF6A8a27fa2d2E495bBE",
-      "transactionHash": "0x7d05a6012ef10ecfb17349fcc8da90e2065027ea7fdaf5634f58e5ef74d03edc"
+      "address": "0xF3BC519753e150b5cEe977Ad719bC202EAda1fb6",
+      "transactionHash": "0x672fd76e3eab6cd32331d6b33a20a26b9a8f1c9904e6a5681d66a7ee51116240"
     }
   },
   "schemaVersion": "3.4.8",
-  "updatedAt": "2023-02-20T20:50:09.761Z",
+  "updatedAt": "2023-02-21T09:29:26.191Z",
+  "networkType": "ethereum",
   "devdoc": {
     "kind": "dev",
     "methods": {},

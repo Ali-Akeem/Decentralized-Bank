@@ -3,7 +3,7 @@ import {FaEthereum} from 'react-icons/fa'
 
 const Nav = () => {
   return (
-    <Flex w='auto'>
+    <Flex w='fit-content'>
       <Heading
         as='a'
         href='/'

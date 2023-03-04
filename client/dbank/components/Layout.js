@@ -3,6 +3,7 @@ import Nav from "./Nav"
 import { useEffect, useState } from "react"
 import Web3 from "web3"
 import dBank from "../../../build/contracts/Dbank.json"
+import lendingContract from "../../../build/contracts/Lending.json"
 //import Token from "../../../build/contracts/Token.json"
 import { AccountContext } from "../Contexts/AccountContext";
 
@@ -13,6 +14,7 @@ const Layout = ({ children }) => {
     account: '',
     //token: null,
     dbank: null,
+    lending: null,
     balance: '',
     dBankAddress: null
   })
@@ -56,13 +58,17 @@ const Layout = ({ children }) => {
       try {
         //const token = new web3.eth.Contract(Token.abi, Token.networks[netID].address)
         const dbank = new web3.eth.Contract(dBank.abi, dBank.networks[netID].address)
+        const lending = new web3.eth.Contract(lendingContract.abi, lendingContract.networks[netID].address)
         const dBankAddress = dBank.networks[netID].address
+
         setBlockChainData({
           ...blockChainData, 
           web3: web3, account: accounts[0], 
           balance: balance, 
           //token: token, 
-          dbank: dbank, dBankAddress: dBankAddress})
+          dbank: dbank,
+          lending: lending,
+          dBankAddress: dBankAddress})
       } catch (error) {
         console.log('Error', error)
         showToast('Blockchain Contract Error!', 'Contracts not deployed on the current network', 'error')

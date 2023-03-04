@@ -8,10 +8,8 @@ import { useToast } from "@chakra-ui/react"
 const Borrow = () => {
   const [ amount, setAmount ] = useState(0)
   const handleChange = (amount)=> setAmount(amount)
-  
-  const [collateral, setCollateral] = useState(0)
-  const collateralOnChange = (collateral)=> setCollateral(collateral)
 
+  
   const {account, dbank} = useContext(AccountContext)
   
   const toast = useToast()
@@ -28,10 +26,10 @@ const Borrow = () => {
   }
   
   const onClickHandler = async (e)=> {
-    e.preventDefault()
     if(dbank !== 'undefined'){
         try {
             const amountToWei = web3.utils.toWei(`${amount}`, 'ether').toString()
+            const collateral = amount / 2
             const collateralToWei = web3.utils.toWei(`${collateral}`, 'ether').toString()
 
             await dbank.methods.borrow(amountToWei, collateralToWei).send({value: collateralToWei,from: account})
@@ -65,23 +63,8 @@ const Borrow = () => {
               <NumberDecrementStepper />
             </NumberInputStepper>
           </NumberInput>
-          <FormHelperText pb={2}>Enter the amount you want to borrow.</FormHelperText>
-          <FormLabel>Collateral</FormLabel>
-          <NumberInput
-            variant='filled'
-            value={collateral}
-            onChange={collateralOnChange}
-            min={0.5}
-            step={0.1}
-            defaultValue={1}
-          >
-            <NumberInputField />
-            <NumberInputStepper>
-              <NumberIncrementStepper />
-              <NumberDecrementStepper />
-            </NumberInputStepper>
-          </NumberInput>
-          <FormHelperText pb={2}>Enter collateral(half the amount you want to borrow).</FormHelperText>
+          <FormHelperText>Enter the amount you want to borrow.</FormHelperText>
+          <FormHelperText pb={2}>Collateral is half the amount you want to borrow.</FormHelperText>
           <Button
             type="submit"
             onClick={onClickHandler}
