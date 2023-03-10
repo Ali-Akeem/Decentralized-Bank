@@ -1,10 +1,48 @@
-import { Box, Button, Center, FormControl, FormLabel, Heading, Input, NumberDecrementStepper, NumberIncrementStepper, NumberInput, NumberInputField, NumberInputStepper, Text, VStack } from '@chakra-ui/react'
+import { Box, Button, Center, FormControl, FormLabel, Heading, Input, NumberDecrementStepper, NumberIncrementStepper, NumberInput, NumberInputField, NumberInputStepper, Text, useToast, VStack } from '@chakra-ui/react'
 import { AccountContext } from "../Contexts/AccountContext"
 import { useState, useContext, useEffect } from "react"
 import {RiMoneyDollarCircleFill} from 'react-icons/ri'
+import web3 from "web3"
 
 const p2pGetLoan = () => {
     const { account, lending } = useContext(AccountContext)
+
+    const [loanDetails, setLoanDetails] = useState({
+        amount: 1,
+        interest: 1
+    })
+
+    const toast = useToast()
+    const showToast = () => {
+        toast({
+          position: 'top',
+          variant: 'subtle',
+          title: 'Smart Contract Error!',
+          description: 'Oops!',
+          status: 'error',
+          isClosable: true,
+          duration: 9000,
+        })
+    }
+
+    const giveLoan = async () => {
+        let searchParams = new URLSearchParams(window.location.search)
+        let param = searchParams.get("borrower")
+        console.log(param)
+
+        if(lending !== 'undefined'){
+            try {
+                const amountToWei = web3.utils.toWei(`${loanDetails.amount}`,'ether').toString()
+                const interestToWei = web3.utils.toWei(`${loanDetails.interest}`,'ether').toString()
+                await lending?.methods.acceptProposal(loanDetails.amount, loanDetails.interest, param).send({from: account})
+            } catch (error) {
+                
+            }
+        }else {
+             showToast()
+        }
+    }
+
   return (
     <Box>
         <Center>
@@ -30,6 +68,10 @@ const p2pGetLoan = () => {
                         placeholder='Loan Amount'
                         isRequired
                         w='max-content' 
+                        value={loanDetails.amount}
+                        onChange={
+                            amount => setLoanDetails({...loanDetails, amount: amount})
+                        }
                     >
                         <NumberInputField/>
                         <NumberInputStepper>
@@ -44,6 +86,10 @@ const p2pGetLoan = () => {
                         placeholder='Interest'
                         isRequired
                         w='max-content'
+                        value={loanDetails.interest}
+                        onChange={
+                            interest => setLoanDetails({...loanDetails, interest: interest})
+                        }
                     >
                         <NumberInputField />
                         <NumberInputStepper>
@@ -58,6 +104,7 @@ const p2pGetLoan = () => {
                             colorScheme='facebook'
                             w='350px'
                             alignSelf='center'
+                            onClick={giveLoan}
                         >Give Loan</Button>
                     </Box>
                 </FormControl>

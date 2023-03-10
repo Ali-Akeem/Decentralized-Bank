@@ -1,13 +1,14 @@
-import { Box, Flex, FormControl, FormLabel, Input, NumberDecrementStepper, NumberIncrementStepper, NumberInput, NumberInputField, NumberInputStepper, Table, Thead, Tbody, Tfoot, Tr, Th, Td, TableCaption, TableContainer, Button, useToast, Heading, Text, Center, VStack } from "@chakra-ui/react"
+import { Box, Flex, FormControl, FormLabel, Input, NumberDecrementStepper, NumberIncrementStepper, NumberInput, NumberInputField, NumberInputStepper, Table, Thead, Tbody, Tfoot, Tr, Th, Td, TableCaption, TableContainer, Button, useToast, Heading, Text, Center, VStack, Skeleton } from "@chakra-ui/react"
 import {FaSearchDollar} from 'react-icons/fa'
 import { AccountContext } from "../Contexts/AccountContext"
 import { useState, useContext, useEffect } from "react"
 import web3 from "web3"
+import { useQuery, useQueries } from 'react-query' 
 
 const P2PBorrow = () => {
     const { account, lending } = useContext(AccountContext)
     
-    let all_potential_lenders, borrower
+    let all_potential_lenders
     const LoanState = {
         0: "REPAID",
         1: "ACCEPTED",
@@ -15,10 +16,50 @@ const P2PBorrow = () => {
         3: "PAID",
         4: "FAILED",
     };
-
-    useEffect(()=> {
-        getAllPotentialLenders()
+    
+    const lendersQuery = useQuery({
+        queryKey: ['lenders'],
+        queryFn: () => lending?.methods.getAllPotentialLenders().call({from: account}),
+        onError: (err) => console.log('Error getting contract information: ', err),
+        onSuccess: (data) => console.log('Lenders: ',data), 
+        refetchInterval: 1000,
     })
+    const lenders = lendersQuery?.data
+
+    const proposalToBorrowerQuery = useQueries(
+        lenders?.map(lender =>{
+            return {
+                queryKey: ['proposalToBorrower', lender.proposalId],
+                queryFn: () => lending?.methods.proposalToBorrower(lender.proposalId).call({from: account}),
+                refetchInterval: 1000,
+                enabled: !!id,
+            }
+        })
+    )
+    console.log({proposalToBorrowerQuery})
+   
+
+    // const {isIdle, data} = useQuery({
+    //     queryKey: ['proposalToBorrower'],
+    //     queryFn: () => lendersQuery.data.forEach( lender => {
+    //             lending?.methods.proposalToBorrower(lender.proposalId).call({from: account})
+    //     }),
+    //     onError: (err) => console.log('Error while searching borrower: ', err),
+    //     onSuccess: (data) => console.log('Borrowers account: ',data),
+    //     refetchInterval: 3000,
+    //     enabled: lendersQuery.data === undefined ? false : true,
+    // })
+
+    // const proposalIds = []
+    // if(lendersQuery.data !== undefined){
+    //     lendersQuery.data.forEach(lender => proposalIds.push(lender.proposalId))
+    //     console.log( 'lets see: ',proposalIds)
+    // } 
+    
+
+    
+
+    
 
     const toast = useToast()
     const showToast = () => {
@@ -33,35 +74,36 @@ const P2PBorrow = () => {
         })
     }
 
-    const getAllPotentialLenders = async () => {
-        if(lending !== 'undefined'){
-            try {
-                lending?.methods.getAllPotentialLenders().call({from: account}).then(
-                    data => {
-                        console.log(data)
-                        all_potential_lenders = data
-                        all_potential_lenders.forEach(async lender => {
-                            lending?.methods.proposalToBorrower(lender.proposalId).call().then(
-                                data => {
-                                    console.log(data)
-                                    borrower = data
-                                }
-                            ).catch(err => {
-                                console.log('Error while setting borrower: ', err)
-                            })
-                        })
-                    }
-                ).catch(err => {
-                    console.log('Error while getting lenders: ', err)
-                })
-            } catch (error) {
-                console.log('Error getting contract information: ', error)
-            }
+    
+    // const getAllPotentialLenders = async () => {
+    //     if(lending !== 'undefined'){
+    //         try {
+    //             lending?.methods.getAllPotentialLenders().call({from: account}).then(
+    //                 data => {
+    //                     console.log('Potential lenders',data)
+    //                     all_potential_lenders = data
+    //                     all_potential_lenders.forEach(async lender => {
+    //                         lending?.methods.proposalToBorrower(lender.proposalId).call().then(
+    //                             data => {
+    //                                 console.log('Borrower', data)
+    //                                 borrower = data
+    //                             }
+    //                         ).catch(err => {
+    //                             console.log('Error while setting borrower: ', err)
+    //                         })
+    //                     })
+    //                 }
+    //             ).catch(err => {
+    //                 console.log('Error while getting lenders: ', err)
+    //             })
+    //         } catch (error) {
+    //             console.log('Error getting contract information: ', error)
+    //         }
             
-        }else {
-            showToast()
-        } 
-    }
+    //     }else {
+    //         showToast()
+    //     } 
+    // }
     
 
     const [loanDetails, setLoanDetails] = useState({
@@ -141,44 +183,62 @@ const P2PBorrow = () => {
                 </FormControl>
             </VStack>
         </Center>
-        {borrower === account && all_potential_lenders.forEach( lender => {
-            return(
-                <TableContainer 
-                    borderWidth='thin' 
-                    boxShadow='base'
-                    rounded='md'
-                >
-                    <Table>
-                        <TableCaption>All potential lenders.</TableCaption>
-                        <Thead>
+        <TableContainer 
+            borderWidth='thin' 
+            boxShadow='base'
+            rounded='md'
+        >
+            <Table>
+                <TableCaption>All potential lenders.</TableCaption>
+                    <Thead>
+                        <Tr>
+                            <Th>Lender Address</Th>
+                            <Th>Amount</Th>
+                            <Th>Interest</Th>
+                            <Th></Th>
+                            <Th></Th>
+                            <Th>Status</Th>
+                        </Tr>
+                    </Thead>
+                    <Tbody>
+                        { lenders?.isLoading && 
                             <Tr>
-                                <Th>Lender Address</Th>
-                                <Th>Amount</Th>
-                                <Th>Interest</Th>
-                                <Th></Th>
-                                <Th></Th>
-                                <Th>Status</Th>
+                                <Td><Skeleton/></Td>
+                                <Td><Skeleton/></Td>
+                                <Td><Skeleton/></Td>
+                                <Td><Skeleton/></Td>
+                                <Td><Skeleton/></Td>
                             </Tr>
-                        </Thead>
-                        <Tbody>
+                        }
+
+                        { lenders?.error && 
                             <Tr>
-                                <Td>{lender.lender}</Td>
-                                <Td>{lender.loanAmount}</Td>
-                                <Td>{lender.interestRate}</Td>
-                                <Td>
-                                    <Button size='sm' variant='ghost' colorScheme='whatsapp'>Get Loan</Button>
-                                </Td>
-                                <Td>
-                                    <Button size='sm' variant='ghost' color='#211972'>Repay Loan</Button>
-                                </Td>
-                                <Td>{LoanState[lender.state]}</Td>
+                                <Td><Text>Error getting contract information: {lendersQuery.error.message}</Text></Td>
                             </Tr>
+                        }
+
+                        {borrower === account && lendersQuery && 
+                            lendersQuery.data?.map(lender => {
+                                return (
+                                    <Tr key={lender.loanId}>
+                                        <Td>{lender.lender}</Td>
+                                        <Td>{lender.loanAmount}</Td>
+                                        <Td>{lender.interestRate}</Td>
+                                        <Td>
+                                            <Button size='sm' variant='ghost' colorScheme='whatsapp'>Get Loan</Button>
+                                        </Td>
+                                        <Td>
+                                            <Button size='sm' variant='ghost' color='#211972'>Repay Loan</Button>
+                                        </Td>
+                                        <Td>{LoanState[lender.state]}</Td>
+                                    </Tr>
+                                )
+                            }
+                        )}
+                         
                         </Tbody>
                     </Table>
                 </TableContainer>
-            )
-        })}
-        
     </Box>
   )
 }

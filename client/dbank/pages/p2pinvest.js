@@ -1,21 +1,26 @@
-import { Box, Button, Flex, Heading, Table, TableContainer, Tbody, Td, Text, Th, Thead, Tr, useToast } from '@chakra-ui/react'
+import { Box, Button, Flex, Heading, Skeleton, Table, TableContainer, Tbody, Td, Text, Th, Thead, Tr, useToast } from '@chakra-ui/react'
 import { AccountContext } from "../Contexts/AccountContext"
 import { useState, useContext, useEffect } from "react"
+import { useQuery } from 'react-query' 
+import web3 from "web3"
+
 
 const P2PInvest = () => {
     const { account, lending } = useContext(AccountContext)
-
-    let all_proposals = []
     const ProposalState = {
         0: "ACCEPTED",
         1: "ACCEPTING",
         2: "WAITING",
     };
 
-    useEffect(() => {
-        getProposals()
-    }, [all_proposals])
-    
+
+    const proposalQuery = useQuery({
+       queryKey: ['proposals'],
+       queryFn: () => lending?.methods.getAllProposals().call({from: account}),
+       onError: () => showToast(),
+       refetchInterval: 1000,
+    })
+
     const toast = useToast()
     const showToast = () => {
         toast({
@@ -29,23 +34,29 @@ const P2PInvest = () => {
         })
     }
 
-    const getProposals = async() => {
-        if(lending !== 'undefined') {
-            try {
-                lending?.methods.getAllProposals().call({from: account}).then(
-                    data => {
-                        console.log('Proposals :',data)
-                        all_proposals = data
-                        console.log(all_proposals)
-                    }
-                ).catch(err => console.log('Error while getting proposals: ', err))
-            } catch (error) {
-                console.log('Error getting contract information: ', error)
-            }
-        }else {
-            showToast()
-        }
-    }
+
+    // useEffect(() => {
+    //     getProposals()
+    // }, [all_proposals])
+
+    // const getProposals = async() => {
+    //     if(lending !== 'undefined') {
+    //         try {
+    //             lending?.methods.getAllProposals().call({from: account}).then(
+    //                 data => {
+    //                     console.log('Proposals :',data)
+    //                     all_proposals = data
+    //                     console.log(all_proposals)
+    //                 }
+    //             ).catch(err => console.log('Error while getting proposals: ', err))
+    //         } catch (error) {
+    //             console.log('Error getting contract information: ', error)
+    //         }
+    //     }else {
+    //         showToast()
+    //     }
+    // }
+
 
   return (
     <Box pt={5}>
@@ -65,38 +76,50 @@ const P2PInvest = () => {
                         <Th>Amount</Th>
                         <Th>Due Date</Th>
                         <Th></Th>
-                        {/* <Th visibility={ProposalState[proposal.state] = 0 ? 'visible' : 'hidden'}></Th> */}
                         <Th>Status</Th>
                     </Tr>
                 </Thead>
-                {console.log('Before dynamic mapping :',all_proposals)}
                 <Tbody>
-                    {console.log('inside dynamic mapping:', all_proposals)}
-                    {all_proposals.map( (proposalId, borrower, amount, time, state, collateral, sendMoney) => {
-                        console.log('Proposals')
-                        const date = new Date(time * 1000)
-                        const dueDate = date.getDate() + '/' + date.getMonth() + '/' + date.getFullYear() + ' ' + date.getHours + ':' + date.getMinutes
+                    { proposalQuery.isLoading && 
+                        <Tr>
+                            <Td><Skeleton/></Td>
+                            <Td><Skeleton/></Td>
+                            <Td><Skeleton/></Td>
+                            <Td><Skeleton/></Td>
+                            <Td><Skeleton/></Td>
+                        </Tr>
+                    }
+
+                    { proposalQuery.error && 
+                        <Tr>
+                            <Td><Text>Error getting contract information: {proposalQuery.error.message}</Text></Td>
+                        </Tr>
+                    }
+
+                    { proposalQuery.data && proposalQuery.data.map( proposal => {
+                        const date = new Date(proposal.time * 1000)
+                        const dueDate = date.getDate() + '/' + date.getMonth() + '/' + date.getFullYear()
                         return (
-                            <Tr key={proposalId}>
-                                <Td>{borrower}</Td>
-                                <Td>{amount}</Td>
+                            <Tr key={proposal.proposalId}>
+                                <Td>{proposal.borrower}</Td>
+                                <Td>{ web3.utils.fromWei(`${proposal.amount}`, 'ether')} ETH</Td>
                                 <Td>{dueDate}</Td>
                                 <Td>
                                     <Button 
                                         size='sm' 
                                         variant='ghost' 
                                         colorScheme='whatsapp'
-                                        as='a' href='/p2pgiveloan'
-                                        visibility={sendMoney = 'true' ? 'hidden' : 'visible'}
+                                        as='a' href={`/p2pgiveloan?borrower=${proposal.proposalId}`}
+                                        visibility={proposal.sendMoney ? 'hidden' : 'visible'}
                                     >Give Loan</Button>
                                     <Button
                                         size='sm' 
                                         variant='ghost'
                                         colorScheme='facebook'
-                                        visibility={sendMoney = 'true' ? 'visible' : 'hidden'}
+                                        visibility={proposal.sendMoney ? 'visible' : 'hidden'}
                                     >Send Money</Button>
                                     </Td>        
-                                <Td>{ProposalState[state]}</Td>
+                                <Td>{ProposalState[proposal.state]}</Td>
                             </Tr>
                         )
                     })}

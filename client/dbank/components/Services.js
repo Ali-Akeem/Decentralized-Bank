@@ -83,7 +83,7 @@ function PayOffService({ heading, text}){
   const getAccntInfo = async () => {
     dbank?.methods.getBorrowersInformation().call({from: account}).then(
       borrowersInfo => {
-        console.log(borrowersInfo[0])
+        // console.log(borrowersInfo[0])
         setEthBorrowed(borrowersInfo[0])
       }).catch( err => {
         console.log(err)
@@ -91,7 +91,6 @@ function PayOffService({ heading, text}){
   }
 
   const payOffOnclick = async (e) => {
-    console.log(dbank)
     e.preventDefault()
     if(dbank !== 'undefined'){
       try {

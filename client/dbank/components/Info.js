@@ -3,21 +3,21 @@ import { BsFillPersonFill } from 'react-icons/bs'
 import { AccountContext } from "../Contexts/AccountContext"
 import { useState, useContext, useEffect } from "react"
 import web3 from "web3"
+import { useQuery } from 'react-query' 
 
 const Info = () => {
   const { account, dbank} = useContext(AccountContext)
   const [ accountInfo, setAccountInfo] = useState({
-    ethBalance: '',
-    ethBorrowed: '',
-    ethcollateral: ''
+    ethBalance: '0',
+    ethBorrowed: '0',
+    ethcollateral: '0'
   })
 
-  useEffect(()=> {
-    getAccountInfo()
-  })
+  // useEffect(()=> {
+  //   getAccountInfo()
+  // })
 
   const toast = useToast()
-
   const showToast = () => {
     toast({
       position: 'top',
@@ -30,36 +30,62 @@ const Info = () => {
     })
   }
 
-
-  const getAccountInfo = async() => {
-    if(dbank !== 'undefined'){
-      try {
-        dbank?.methods.getDepositersInformation().call({from: account}).then(
-          depositersInfo => {
-            //console.log(depositersInfo[0])
-            const balanceEth = web3.utils.fromWei(`${depositersInfo[0]}`, 'ether')
-            setAccountInfo({...accountInfo, ethBalance: balanceEth})
-          }).catch(err => {
-            console.log(err)
-          })
-
-        dbank?.methods.getBorrowersInformation().call({from: account}).then(
-          borrowersInfo => {
-            //console.log(borrowersInfo[0], borrowersInfo[2])
-            const borrowedEth = web3.utils.fromWei(`${borrowersInfo[0]}`, 'ether')
-            const collateralEth = web3.utils.fromWei(`${borrowersInfo[2]}`, 'ether')
-            setAccountInfo({...accountInfo, ethBorrowed:borrowedEth, ethcollateral: collateralEth})
-          }).catch(err => {
-            console.log(err)
-          })
-      } catch (error) {
-        console.log('Error, getting account info: ', error)
+  const depositersInfoQuery = useQuery({
+    queryKey: ['depositersInfo'],
+    queryFn: () =>  dbank?.methods.getDepositersInformation().call({from: account}),
+    onSuccess: (depositersInfo) => {
+      if(depositersInfo !== undefined){
+      const balanceEth = web3.utils.fromWei(`${depositersInfo[0]}`, 'ether')
+      setAccountInfo({...accountInfo, ethBalance: balanceEth})
       }
-    }else {
-      showToast()
-    }
+    },
+    onError: () => showToast(),
+    refetchInterval: 1000,
+  })
+  
+  const borrowersInfoQuery = useQuery({
+    queryKey: ['borrowersInfo'],
+    queryFn: () =>  dbank?.methods.getBorrowersInformation().call({from: account}),
+    onSuccess: (borrowersInfo) => {
+      if(borrowersInfo !== undefined){
+      const borrowedEth = web3.utils.fromWei(`${borrowersInfo[0]}`, 'ether')
+      const collateralEth = web3.utils.fromWei(`${borrowersInfo[2]}`, 'ether')
+      setAccountInfo({...accountInfo, ethBorrowed:borrowedEth, ethcollateral: collateralEth})
+      }
+    },
+    onError: () => showToast(),
+    refetchInterval: 1000,
+  })
+
+  // const getAccountInfo = async() => {
+  //   if(dbank !== 'undefined'){
+  //     try {
+  //       dbank?.methods.getDepositersInformation().call({from: account}).then(
+  //         depositersInfo => {
+  //           //console.log(depositersInfo[0])
+  //           const balanceEth = web3.utils.fromWei(`${depositersInfo[0]}`, 'ether')
+  //           setAccountInfo({...accountInfo, ethBalance: balanceEth})
+  //         }).catch(err => {
+  //           console.log(err)
+  //         })
+
+  //       dbank?.methods.getBorrowersInformation().call({from: account}).then(
+  //         borrowersInfo => {
+  //           //console.log(borrowersInfo[0], borrowersInfo[2])
+  //           const borrowedEth = web3.utils.fromWei(`${borrowersInfo[0]}`, 'ether')
+  //           const collateralEth = web3.utils.fromWei(`${borrowersInfo[2]}`, 'ether')
+  //           setAccountInfo({...accountInfo, ethBorrowed:borrowedEth, ethcollateral: collateralEth})
+  //         }).catch(err => {
+  //           console.log(err)
+  //         })
+  //     } catch (error) {
+  //       console.log('Error, getting account info: ', error)
+  //     }
+  //   }else {
+  //     showToast()
+  //   }
     
-  }
+  // }
 
   
   
@@ -75,7 +101,7 @@ const Info = () => {
     //const charsOnEitherSide = Math.floor(tooLongChars / 2) - ellipsis.length;
     
 
-    return word.slice(0, 4) + ellipsis + word.slice(-3)
+    return word.slice(0, 5) + ellipsis + word.slice(-4)
 
     //return word.slice(0, charsOnEitherSide) + ellipsis + word.slice(-charsOnEitherSide);
 }
@@ -99,7 +125,7 @@ const Info = () => {
           p={2}
         >
           <Text color='#211972' size='sm'>Account number:</Text>
-          <Text size='md' as='bold'>{ account}</Text>
+          <Text size='md' as='bold'>{ account }</Text>
         </Box>
         <br/>
         <Box
