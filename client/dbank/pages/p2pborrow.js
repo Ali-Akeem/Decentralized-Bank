@@ -17,6 +17,8 @@ const P2PBorrow = () => {
         4: "FAILED",
     };
     
+    const [all_lenders, setLenders] = useState([])
+
     const lendersQuery = useQuery({
         queryKey: ['lenders'],
         queryFn: () => lending?.methods.getAllPotentialLenders().call({from: account}),
@@ -24,19 +26,25 @@ const P2PBorrow = () => {
         onSuccess: (data) => console.log('Lenders: ',data), 
         refetchInterval: 1000,
     })
-    const lenders = lendersQuery?.data
 
-    const proposalToBorrowerQuery = useQueries(
-        lenders?.map(lender =>{
+    const lenderIds = []
+    lendersQuery.data && lendersQuery?.data.map(lender => lenderIds.push(lender.proposalId))
+
+
+    // const lenders = lendersQuery?.data
+    const proposalToBorrowerQuery = useQueries( lenderIds &&
+        lenderIds?.map(id =>{
             return {
-                queryKey: ['proposalToBorrower', lender.proposalId],
-                queryFn: () => lending?.methods.proposalToBorrower(lender.proposalId).call({from: account}),
+                queryKey: ['proposalToBorrower'],
+                queryFn: () => lending?.methods.proposalToBorrower(id).call({from: account}),
+                onSuccess: (data) =>  console.log('Borrower: ', data),
+                onError: (err) => console.log('Error getting contract information: ', err),
                 refetchInterval: 1000,
-                enabled: !!id,
+                enabled: !!lenderIds,
             }
         })
     )
-    console.log({proposalToBorrowerQuery})
+    // console.log(proposalToBorrowerQuery[0]?.data)
    
 
     // const {isIdle, data} = useQuery({
@@ -201,7 +209,7 @@ const P2PBorrow = () => {
                         </Tr>
                     </Thead>
                     <Tbody>
-                        { lenders?.isLoading && 
+                        { lendersQuery.isLoading && 
                             <Tr>
                                 <Td><Skeleton/></Td>
                                 <Td><Skeleton/></Td>
@@ -211,13 +219,13 @@ const P2PBorrow = () => {
                             </Tr>
                         }
 
-                        { lenders?.error && 
+                        { lendersQuery.error && 
                             <Tr>
                                 <Td><Text>Error getting contract information: {lendersQuery.error.message}</Text></Td>
                             </Tr>
                         }
 
-                        {borrower === account && lendersQuery && 
+                        { lendersQuery && proposalToBorrowerQuery && proposalToBorrowerQuery[0]?.data === account &&
                             lendersQuery.data?.map(lender => {
                                 return (
                                     <Tr key={lender.loanId}>
