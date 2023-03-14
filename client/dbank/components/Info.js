@@ -1,4 +1,4 @@
-import { Box, Icon, Text, useToast, VStack } from "@chakra-ui/react"
+import { Box, Heading, Icon, Text, useToast, VStack } from "@chakra-ui/react"
 import { BsFillPersonFill } from 'react-icons/bs'
 import { AccountContext } from "../Contexts/AccountContext"
 import { useState, useContext, useEffect } from "react"
@@ -12,10 +12,6 @@ const Info = () => {
     ethBorrowed: '0',
     ethcollateral: '0'
   })
-
-  // useEffect(()=> {
-  //   getAccountInfo()
-  // })
 
   const toast = useToast()
   const showToast = () => {
@@ -56,61 +52,28 @@ const Info = () => {
     onError: () => showToast(),
     refetchInterval: 1000,
   })
-
-  // const getAccountInfo = async() => {
-  //   if(dbank !== 'undefined'){
-  //     try {
-  //       dbank?.methods.getDepositersInformation().call({from: account}).then(
-  //         depositersInfo => {
-  //           //console.log(depositersInfo[0])
-  //           const balanceEth = web3.utils.fromWei(`${depositersInfo[0]}`, 'ether')
-  //           setAccountInfo({...accountInfo, ethBalance: balanceEth})
-  //         }).catch(err => {
-  //           console.log(err)
-  //         })
-
-  //       dbank?.methods.getBorrowersInformation().call({from: account}).then(
-  //         borrowersInfo => {
-  //           //console.log(borrowersInfo[0], borrowersInfo[2])
-  //           const borrowedEth = web3.utils.fromWei(`${borrowersInfo[0]}`, 'ether')
-  //           const collateralEth = web3.utils.fromWei(`${borrowersInfo[2]}`, 'ether')
-  //           setAccountInfo({...accountInfo, ethBorrowed:borrowedEth, ethcollateral: collateralEth})
-  //         }).catch(err => {
-  //           console.log(err)
-  //         })
-  //     } catch (error) {
-  //       console.log('Error, getting account info: ', error)
-  //     }
-  //   }else {
-  //     showToast()
-  //   }
-    
-  // }
-
   
-  
-
   function truncateMiddle(word) {
-    // const tooLongChars = 15; // arbitrary
+    const tooLongChars = 38; // arbitrary
 
-    // if (word.length < tooLongChars) {
-    //     return word;
-    // }
+    if (word.length < tooLongChars) {
+        return word;
+    }
 
     const ellipsis = '...';
     //const charsOnEitherSide = Math.floor(tooLongChars / 2) - ellipsis.length;
     
 
-    return word.slice(0, 5) + ellipsis + word.slice(-4)
+    return word.slice(0, 30) + ellipsis + word.slice(-4)
 
     //return word.slice(0, charsOnEitherSide) + ellipsis + word.slice(-charsOnEitherSide);
-}
+  }
   
   return (
     <VStack 
       borderWidth='thin' 
       boxShadow='base' 
-      w='400px' h='550px' 
+      w='400px' h='470px' 
       shouldWrapChildren 
       pl={3} pt={10} 
       align='start'
@@ -124,8 +87,8 @@ const Info = () => {
           bg='#EFF1F4'
           p={2}
         >
-          <Text color='#211972' size='sm'>Account number:</Text>
-          <Text size='md' as='bold'>{ account }</Text>
+          <Heading color='#211972' size='sm'>Account number:</Heading>
+          <Text  color='#211972' size='md' as='bold' opacity={0.5}>{ truncateMiddle(account) }</Text>
         </Box>
         <br/>
         <Box
@@ -135,8 +98,8 @@ const Info = () => {
           bg='#EFF1F4'
           p={2}
         >
-          <Text color='#211972' size='sm'>Your ETH Balance:</Text>
-          <Text color='#211972' size='md' as='bold'>{accountInfo.ethBalance} ETH</Text>
+          <Heading color='#211972' size='sm'>Your ETH Balance:</Heading>
+          <Text color='#211972' size='md' as='bold' opacity={0.5}>{accountInfo.ethBalance} ETH</Text>
         </Box>
         <br/>
         <Box
@@ -146,8 +109,8 @@ const Info = () => {
           bg='#EFF1F4'
           p={2}
         >
-          <Text color='#211972' size='sm'>ETH Borrowed:</Text>
-          <Text color='#211972'size='md' as='bold'>{accountInfo.ethBorrowed} ETH</Text>
+          <Heading color='#211972' size='sm'>ETH Borrowed:</Heading>
+          <Text  color='#211972' size='md' as='bold' opacity={0.5}>{accountInfo.ethBorrowed} ETH</Text>
         </Box>
         <br/>
         <Box
@@ -157,8 +120,8 @@ const Info = () => {
           bg='#EFF1F4'
           p={2}
         >
-          <Text color='#211972' size='sm'>Collateral paid to the bank:</Text>
-          <Text color='#211972'size='md' as='bold'>{accountInfo.ethcollateral} ETH</Text>
+          <Heading color='#211972' size='sm'>Collateral paid to the bank:</Heading>
+          <Text color='#211972' size='md' as='bold' opacity={0.5}>{accountInfo.ethcollateral} ETH</Text>
         </Box>
     </VStack>
   )

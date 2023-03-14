@@ -2,10 +2,10 @@ import { Box, Button, Center, FormControl, FormLabel, Heading, Input, NumberDecr
 import { AccountContext } from "../Contexts/AccountContext"
 import { useState, useContext, useEffect } from "react"
 import {RiMoneyDollarCircleFill} from 'react-icons/ri'
-import web3 from "web3"
+
 
 const p2pGetLoan = () => {
-    const { account, lending } = useContext(AccountContext)
+    const { account, lending, web3 } = useContext(AccountContext)
 
     const [loanDetails, setLoanDetails] = useState({
         amount: 1,
@@ -34,9 +34,9 @@ const p2pGetLoan = () => {
             try {
                 const amountToWei = web3.utils.toWei(`${loanDetails.amount}`,'ether').toString()
                 const interestToWei = web3.utils.toWei(`${loanDetails.interest}`,'ether').toString()
-                await lending?.methods.acceptProposal(loanDetails.amount, loanDetails.interest, param).send({from: account})
+                await lending?.methods.acceptProposal(amountToWei, interestToWei, param).send({from: account})
             } catch (error) {
-                
+                console.log('Smart contract error: ', error)
             }
         }else {
              showToast()

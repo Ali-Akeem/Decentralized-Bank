@@ -2,13 +2,13 @@ import { Box, Flex, FormControl, FormLabel, Input, NumberDecrementStepper, Numbe
 import {FaSearchDollar} from 'react-icons/fa'
 import { AccountContext } from "../Contexts/AccountContext"
 import { useState, useContext, useEffect } from "react"
-import web3 from "web3"
+
 import { useQuery, useQueries } from 'react-query' 
 
 const P2PBorrow = () => {
-    const { account, lending } = useContext(AccountContext)
+    const { account, lending , web3} = useContext(AccountContext)
     
-    let all_potential_lenders
+
     const LoanState = {
         0: "REPAID",
         1: "ACCEPTED",
@@ -17,56 +17,36 @@ const P2PBorrow = () => {
         4: "FAILED",
     };
     
-    const [all_lenders, setLenders] = useState([])
 
     const lendersQuery = useQuery({
         queryKey: ['lenders'],
         queryFn: () => lending?.methods.getAllPotentialLenders().call({from: account}),
         onError: (err) => console.log('Error getting contract information: ', err),
-        onSuccess: (data) => console.log('Lenders: ',data), 
-        refetchInterval: 1000,
+        refetchInterval: 5000,
     })
 
     const lenderIds = []
     lendersQuery.data && lendersQuery?.data.map(lender => lenderIds.push(lender.proposalId))
 
-
-    // const lenders = lendersQuery?.data
     const proposalToBorrowerQuery = useQueries( lenderIds &&
         lenderIds?.map(id =>{
             return {
                 queryKey: ['proposalToBorrower'],
                 queryFn: () => lending?.methods.proposalToBorrower(id).call({from: account}),
-                onSuccess: (data) =>  console.log('Borrower: ', data),
                 onError: (err) => console.log('Error getting contract information: ', err),
                 refetchInterval: 1000,
                 enabled: !!lenderIds,
             }
         })
     )
-    // console.log(proposalToBorrowerQuery[0]?.data)
-   
 
-    // const {isIdle, data} = useQuery({
-    //     queryKey: ['proposalToBorrower'],
-    //     queryFn: () => lendersQuery.data.forEach( lender => {
-    //             lending?.methods.proposalToBorrower(lender.proposalId).call({from: account})
-    //     }),
-    //     onError: (err) => console.log('Error while searching borrower: ', err),
-    //     onSuccess: (data) => console.log('Borrowers account: ',data),
-    //     refetchInterval: 3000,
-    //     enabled: lendersQuery.data === undefined ? false : true,
-    // })
 
-    // const proposalIds = []
-    // if(lendersQuery.data !== undefined){
-    //     lendersQuery.data.forEach(lender => proposalIds.push(lender.proposalId))
-    //     console.log( 'lets see: ',proposalIds)
-    // } 
-    
-
-    
-
+    const loansQuery = useQuery({
+        queryKey: ['loans'],
+        queryFn: () => lending?.methods.getAllLoans().call({from: account}),
+        onError: (err) => console.log('Error getting contract information: ', err),
+        refetchInterval: 1000,
+    })
     
 
     const toast = useToast()
@@ -81,38 +61,6 @@ const P2PBorrow = () => {
           duration: 9000,
         })
     }
-
-    
-    // const getAllPotentialLenders = async () => {
-    //     if(lending !== 'undefined'){
-    //         try {
-    //             lending?.methods.getAllPotentialLenders().call({from: account}).then(
-    //                 data => {
-    //                     console.log('Potential lenders',data)
-    //                     all_potential_lenders = data
-    //                     all_potential_lenders.forEach(async lender => {
-    //                         lending?.methods.proposalToBorrower(lender.proposalId).call().then(
-    //                             data => {
-    //                                 console.log('Borrower', data)
-    //                                 borrower = data
-    //                             }
-    //                         ).catch(err => {
-    //                             console.log('Error while setting borrower: ', err)
-    //                         })
-    //                     })
-    //                 }
-    //             ).catch(err => {
-    //                 console.log('Error while getting lenders: ', err)
-    //             })
-    //         } catch (error) {
-    //             console.log('Error getting contract information: ', error)
-    //         }
-            
-    //     }else {
-    //         showToast()
-    //     } 
-    // }
-    
 
     const [loanDetails, setLoanDetails] = useState({
         loanAmount: 1,
@@ -133,6 +81,120 @@ const P2PBorrow = () => {
         await lending.methods.createProposal(amountToWei, time, collateralToWei).send({from: account})
     }
 
+    // const getLoan = async() => {
+    //     if(lending !== undefined ){
+    //         if(lendersQuery.data !== undefined) {
+    //             lendersQuery?.data.map(async (lender) => {
+    //                 const loanId= lender.loanId
+    //                 const proposalId = lender.proposalId
+    //                 console.log(`loanID + proposalID, ${loanId} + ${proposalId}`)
+    //                 try {
+    //                     await lending?.methods.acceptLender(loanId, proposalId).send({from: account})
+    //                     console.log('Loans',loansQuery.data)
+    //                     const collateral =  loanDetails.loanAmount / 2
+    //                     const collateralToWei = web3.utils.toWei(`${collateral}`, 'ether').toString()
+    //                     console.log(collateralToWei)
+    //                     web3.eth.sendTransaction({
+    //                         from: account,
+    //                         to: lender.lender,
+    //                         value: collateralToWei
+    //                     }).then(
+    //                         function(receipt){
+    //                             console.log(receipt)
+    //                         }
+    //                     )
+    //                 } catch (error) {
+    //                     console.log('Smart contract error: ', error)
+    //                 }
+        
+    //             })
+    //         }else {
+    //             console.log('Error all potential lenders data not fetched')
+    //         }
+            
+    //     }else {
+    //         showToast()
+    //     }
+    // }
+
+    const getLoan = async(loanID,proposalID) => {
+        if(lending !== undefined ){
+            console.log(`loanID + proposalID, ${loanID} + ${proposalID}`)
+            try {
+                await lending?.methods.acceptLender(loanID, proposalID).send({from: account})
+                console.log('Loans',loansQuery.data)
+                const collateral =  loanDetails.loanAmount / 2
+                const collateralToWei = web3.utils.toWei(`${collateral}`, 'ether').toString()
+                console.log(collateralToWei)
+                await lending?.methods.sendETHtoContract().send({value:collateralToWei, from: account})
+                // web3.eth.sendTransaction({
+                //     from: account,
+                //     to: lender.lender,
+                //     value: collateralToWei
+                // }).then(
+                //     function(receipt){
+                //         console.log(receipt)
+                //     }
+                // )
+            } catch (error) {
+                console.log('Smart contract error: ', error)
+            }
+            
+        }else {
+            showToast()
+        }
+    }
+
+
+    const repayLoan = async(id) => {
+        if(lending !== undefined){
+            if(lendersQuery.data !== undefined){
+                lendersQuery?.data.map(async lender => {
+                    if(lender.loanId === id){
+                        try {
+                            await lending.methods.loanPaid(lender.loanId, lender.proposalId).send({from:account})
+                        } catch (error) {
+                            console.log(error)   
+                        }
+                        
+                        
+                        let final = 0
+                        const time = Date.now() - lender.time
+                        const rate = lender.interestRate
+                        const principal = lender.loanAmount
+
+                        final = (principal*rate*time)/(100365246060)
+                        let val = ''
+                        val += final
+
+                        try {
+                            await web3.eth.sendTransaction({
+                                from: account,
+                                to: lender.lender,
+                                value: web3.utils.toWei(val, 'ether')
+                            }).then(
+                                function (receipt){
+                                    console.log(receipt)
+                                }
+                            )
+                        } catch (error) {
+                            console.log(error)   
+                        }
+                    }
+                })
+            }
+        }
+    }
+
+    function truncateMiddle(word) {
+        const tooLongChars = 38; 
+        if (word.length < tooLongChars) {
+            return word;
+        }
+        const ellipsis = '...'
+        return word.slice(0, 25) + ellipsis + word.slice(-4)
+      }
+
   return (
     <Box>
         <Center>
@@ -148,8 +210,9 @@ const P2PBorrow = () => {
                     <FormLabel>Account no.</FormLabel>
                     <Input 
                         disabled
-                        placeholder= {account}
+                        placeholder= {truncateMiddle(account)}
                         type='text'
+                        w='350px'
                     />
                     <FormLabel>Loan Amount</FormLabel>
                     <NumberInput
@@ -198,55 +261,73 @@ const P2PBorrow = () => {
         >
             <Table>
                 <TableCaption>All potential lenders.</TableCaption>
-                    <Thead>
+                <Thead>
+                    <Tr>
+                        <Th>Loan ID</Th>
+                        <Th>Lender Address</Th>
+                        <Th isNumeric>Amount</Th>
+                        <Th isNumeric>Interest</Th>
+                        <Th></Th>
+                        <Th></Th>
+                        <Th>Status</Th>
+                    </Tr>
+                </Thead>
+                <Tbody>
+                    { lendersQuery.isLoading && 
                         <Tr>
-                            <Th>Lender Address</Th>
-                            <Th>Amount</Th>
-                            <Th>Interest</Th>
-                            <Th></Th>
-                            <Th></Th>
-                            <Th>Status</Th>
+                            <Td><Skeleton/></Td>
+                            <Td><Skeleton/></Td>
+                            <Td><Skeleton/></Td>
+                            <Td><Skeleton/></Td>
+                            <Td><Skeleton/></Td>
                         </Tr>
-                    </Thead>
-                    <Tbody>
-                        { lendersQuery.isLoading && 
-                            <Tr>
-                                <Td><Skeleton/></Td>
-                                <Td><Skeleton/></Td>
-                                <Td><Skeleton/></Td>
-                                <Td><Skeleton/></Td>
-                                <Td><Skeleton/></Td>
-                            </Tr>
-                        }
+                    }
 
-                        { lendersQuery.error && 
-                            <Tr>
-                                <Td><Text>Error getting contract information: {lendersQuery.error.message}</Text></Td>
-                            </Tr>
-                        }
+                    { lendersQuery.error && 
+                        <Tr>
+                            <Td><Text>Error getting contract information: {lendersQuery.error.message}</Text></Td>
+                        </Tr>
+                    }
 
-                        { lendersQuery && proposalToBorrowerQuery && proposalToBorrowerQuery[0]?.data === account &&
-                            lendersQuery.data?.map(lender => {
-                                return (
-                                    <Tr key={lender.loanId}>
-                                        <Td>{lender.lender}</Td>
-                                        <Td>{lender.loanAmount}</Td>
-                                        <Td>{lender.interestRate}</Td>
-                                        <Td>
-                                            <Button size='sm' variant='ghost' colorScheme='whatsapp'>Get Loan</Button>
-                                        </Td>
-                                        <Td>
-                                            <Button size='sm' variant='ghost' color='#211972'>Repay Loan</Button>
-                                        </Td>
-                                        <Td>{LoanState[lender.state]}</Td>
-                                    </Tr>
-                                )
-                            }
-                        )}
+                    { lendersQuery && proposalToBorrowerQuery && 
+                       
+                        lendersQuery.data?.map(lender => {
+                            if(account !== lender.lender){
+                                
+                                if(lender.loanAmount !== undefined){
+                                    const amountToETH = web3.utils.fromWei(`${lender.loanAmount}`, 'ether').toString()
+                                    const interestToETH = web3.utils.fromWei(`${lender.interestRate}`, 'ether').toString()
+
+                                    return (
+                                        <Tr key={lender.loanId}>
+                                            <Td>{lender.loanId}</Td>
+                                            <Td>{ truncateMiddle(lender.lender)}</Td>
+                                            <Td isNumeric>{amountToETH} ETH</Td>
+                                            <Td isNumeric>{interestToETH} %</Td>
+                                            <Td>
+                                                <Button 
+                                                    size='sm' variant='ghost' colorScheme='whatsapp'
+                                                    // onClick={getLoan}
+                                                    onClick={() => getLoan(lender.loanId, lender.proposalId)}
+                                                >Get Loan</Button>
+                                            </Td>
+                                            <Td>
+                                                <Button 
+                                                    size='sm' variant='ghost' color='#211972'
+                                                    onClick={()=> repayLoan(lender.loanId)}
+                                                >Repay Loan</Button>
+                                            </Td>
+                                            <Td>{LoanState[lender.state]}</Td>
+                                        </Tr>
+                                    )
+                                }else return
+                            }else return     
+                        }
+                    )}
                          
-                        </Tbody>
-                    </Table>
-                </TableContainer>
+                </Tbody>
+            </Table>
+        </TableContainer>
     </Box>
   )
 }

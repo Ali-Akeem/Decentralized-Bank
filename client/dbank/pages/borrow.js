@@ -2,7 +2,6 @@ import { Button, Center, Flex, FormControl, FormHelperText, FormLabel, NumberDec
 
 import { AccountContext } from "../Contexts/AccountContext"
 import { useState, useContext } from "react"
-import web3 from "web3"
 import { useToast } from "@chakra-ui/react"
 
 const Borrow = () => {
@@ -10,7 +9,7 @@ const Borrow = () => {
   const handleChange = (amount)=> setAmount(amount)
 
   
-  const {account, dbank} = useContext(AccountContext)
+  const {account, dbank, web3} = useContext(AccountContext)
   
   const toast = useToast()
   const showToast = () => {

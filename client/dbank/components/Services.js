@@ -4,6 +4,7 @@ import {FaSearchDollar} from 'react-icons/fa'
 import {RiMoneyDollarCircleFill} from 'react-icons/ri'
 import { AccountContext } from "../Contexts/AccountContext"
 import { useContext, useEffect, useState } from "react"
+import { useQuery } from "react-query"
 
 export default function Services(){
   return (
@@ -43,7 +44,7 @@ function Service({ heading, text, servicePage}){
         <Flex>
           <VStack align='start'>
             <Heading size='sm' color='#211972'>{heading}</Heading>
-            <Text color='#211972' opacity={0.5}>{text}</Text>
+            <Text color='#211972' opacity={0.5} fontSize='sm'>{text}</Text>
             <Button
               as='a'
               href={'/' + servicePage}
@@ -75,27 +76,21 @@ function PayOffService({ heading, text}){
       duration: 9000,
     })
   }
-
-  useEffect(()=> {
-    getAccntInfo()
+  
+  const {data} = useQuery({
+    queryKey: ['borrowersInfo'],
+    queryFn: () => dbank?.methods.getBorrowersInformation().call({from: account}),
+    onError: (err) => console.log('Error getting contract information: ', err),
+    refetchInterval: 1000,
   })
-
-  const getAccntInfo = async () => {
-    dbank?.methods.getBorrowersInformation().call({from: account}).then(
-      borrowersInfo => {
-        // console.log(borrowersInfo[0])
-        setEthBorrowed(borrowersInfo[0])
-      }).catch( err => {
-        console.log(err)
-      })
-  }
 
   const payOffOnclick = async (e) => {
     e.preventDefault()
     if(dbank !== 'undefined'){
       try {
-        console.log(ethBorrowed)
-        await dbank.methods.payOff().send({value: ethBorrowed.toString(), from: account})
+        if(data !== undefined){
+          await dbank.methods.payOff().send({value: data[0].toString(), from: account})
+        } 
       } catch (error) {
         console.log('Error, payoff: ', error)
       }
@@ -103,6 +98,7 @@ function PayOffService({ heading, text}){
       showToast()
     }
   }
+
   return(
       <Box 
         borderWidth='thin'
@@ -115,7 +111,7 @@ function PayOffService({ heading, text}){
         <Flex>
           <VStack align='start'>
             <Heading size='sm' color='#211972'>{heading}</Heading>
-            <Text color='#211972' opacity={0.5}>{text}</Text>
+            <Text color='#211972' opacity={0.5} fontSize='sm'>{text}</Text>
             <Button
               color='#211972'
               variant='outline'

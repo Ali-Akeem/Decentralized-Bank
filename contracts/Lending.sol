@@ -10,7 +10,8 @@ contract Lending {
     enum ProposalState {
         ACCEPTED,
         ACCEPTING,
-        WAITING
+        WAITING,
+        REPAID
     }
     enum LoanState {
         REPAID,
@@ -42,6 +43,7 @@ contract Lending {
     Proposal[] public proposals;
     Loan[] public potential_lenders;
     Loan[] public loans;
+    address[] flaggedUser;
 
     mapping(uint256 => address) public proposalToBorrower;
     mapping(uint256 => address) public loanToLender;
@@ -116,8 +118,20 @@ contract Lending {
         return loans;
     }
 
-    function loanPaid(uint256 _loanId) public {
+    function loanPaid(uint256 _loanId,uint256 _proposalId) public {
+        require(proposals[_proposalId].collateral > 0, 'Error,You do not have any collateral');
         potential_lenders[_loanId].state = LoanState.REPAID;
+        proposals[_loanId].state = ProposalState.REPAID;
+        payable(msg.sender).transfer(proposals[_proposalId].collateral);
+    }
+
+    function flagUser(uint256 _proposalId) public {
+        payable(msg.sender).transfer(proposals[_proposalId].amount);
+        flaggedUser.push(proposals[_proposalId].borrower);
+    }
+
+    function getFlaggedUsers() public view returns (address[] memory){
+        return flaggedUser;
     }
 
 }

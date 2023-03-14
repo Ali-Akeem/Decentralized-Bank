@@ -3,7 +3,10 @@ import { Button, Center, Flex, FormControl, FormHelperText, FormLabel, NumberDec
 const Form = ({heading, text, buttonName, handler, amount, formOnChange}) => { 
 
   return (
-    <Flex alignContent='center' justifyContent='center' margin='auto' p={5} flexDirection='row'>
+    <Flex 
+      alignContent='center' justifyContent='center' 
+      margin='auto' p={5} 
+    >
       <Center
         boxShadow='md'
         width='auto'
