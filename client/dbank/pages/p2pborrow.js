@@ -1,9 +1,9 @@
-import { Box, Flex, FormControl, FormLabel, Input, NumberDecrementStepper, NumberIncrementStepper, NumberInput, NumberInputField, NumberInputStepper, Table, Thead, Tbody, Tfoot, Tr, Th, Td, TableCaption, TableContainer, Button, useToast, Heading, Text, Center, VStack, Skeleton } from "@chakra-ui/react"
+import { Box, Flex, FormControl, FormLabel, Input, NumberDecrementStepper, NumberIncrementStepper, NumberInput, NumberInputField, NumberInputStepper, Table, Thead, Tbody, Tfoot, Tr, Th, Td, TableCaption, TableContainer, Button, useToast, Heading, Text, Center, VStack, Skeleton, IconButton } from "@chakra-ui/react"
 import {FaSearchDollar} from 'react-icons/fa'
 import { AccountContext } from "../Contexts/AccountContext"
 import { useState, useContext, useEffect } from "react"
-
 import { useQuery, useQueries } from 'react-query' 
+
 
 const P2PBorrow = () => {
     const { account, lending , web3} = useContext(AccountContext)
@@ -48,6 +48,12 @@ const P2PBorrow = () => {
         refetchInterval: 1000,
     })
     
+    const proposalQuery = useQuery({
+        queryKey: ['proposals'],
+        queryFn: () => lending?.methods.getAllProposals().call({from: account}),
+        onError: (err) => console.log('Error getting contract information: ', err),
+        refetchInterval: 1000,
+    })
 
     const toast = useToast()
     const showToast = () => {
@@ -63,7 +69,7 @@ const P2PBorrow = () => {
     }
 
     const [loanDetails, setLoanDetails] = useState({
-        loanAmount: 1,
+        loanAmount: 0,
         dueDate: null
     })
 
@@ -75,7 +81,6 @@ const P2PBorrow = () => {
         e.preventDefault()
         const amountToWei = web3.utils.toWei(`${loanDetails.loanAmount}`, 'ether').toString()
         const time = new Date(loanDetails.dueDate).getTime() / 1000
-        console.log(time)
         const collateral =  loanDetails.loanAmount / 2
         const collateralToWei = web3.utils.toWei(`${collateral}`, 'ether').toString()
         await lending.methods.createProposal(amountToWei, time, collateralToWei).send({from: account})
@@ -117,13 +122,13 @@ const P2PBorrow = () => {
     //     }
     // }
 
-    const getLoan = async(loanID,proposalID) => {
+    const getLoan = async(loanID,proposalID, amount) => {
         if(lending !== undefined ){
             console.log(`loanID + proposalID, ${loanID} + ${proposalID}`)
             try {
                 await lending?.methods.acceptLender(loanID, proposalID).send({from: account})
                 console.log('Loans',loansQuery.data)
-                const collateral =  loanDetails.loanAmount / 2
+                const collateral =  amount / 2
                 const collateralToWei = web3.utils.toWei(`${collateral}`, 'ether').toString()
                 console.log(collateralToWei)
                 await lending?.methods.sendETHtoContract().send({value:collateralToWei, from: account})
@@ -193,7 +198,12 @@ const P2PBorrow = () => {
         }
         const ellipsis = '...'
         return word.slice(0, 25) + ellipsis + word.slice(-4)
-      }
+    }
+
+    let lenders = []
+    if(lendersQuery.data !== undefined){
+        lenders = lendersQuery.data
+    } 
 
   return (
     <Box>
@@ -223,7 +233,7 @@ const P2PBorrow = () => {
                         placeholder='Loan Amount'
                         isRequired
                         onChange={
-                            amount => setLoanDetails({...loanDetails, loanAmount: amount})
+                            e => setLoanDetails({...loanDetails, loanAmount: e.target.value})
                         }
                     >
                         <NumberInputField />
@@ -238,7 +248,7 @@ const P2PBorrow = () => {
                         onChange={
                             e => setLoanDetails({...loanDetails, dueDate: e.target.value})
                         }
-                        type='datetime-local'
+                        type='date'
                         required 
                     />
                     <Box p={3}>
@@ -280,6 +290,8 @@ const P2PBorrow = () => {
                             <Td><Skeleton/></Td>
                             <Td><Skeleton/></Td>
                             <Td><Skeleton/></Td>
+                            <Td><Skeleton/></Td>
+                            <Td><Skeleton/></Td>
                         </Tr>
                     }
 
@@ -289,9 +301,9 @@ const P2PBorrow = () => {
                         </Tr>
                     }
 
-                    { lendersQuery && proposalToBorrowerQuery && 
+                    { lendersQuery && 
                        
-                        lendersQuery.data?.map(lender => {
+                        lenders.map(lender => {
                             if(account !== lender.lender){
                                 
                                 if(lender.loanAmount !== undefined){
@@ -308,13 +320,15 @@ const P2PBorrow = () => {
                                                 <Button 
                                                     size='sm' variant='ghost' colorScheme='whatsapp'
                                                     // onClick={getLoan}
-                                                    onClick={() => getLoan(lender.loanId, lender.proposalId)}
+                                                    onClick={() => getLoan(lender.loanId, lender.proposalId, amountToETH)}
+                                                    visibility={lender.state == 3 ? 'hidden' : 'visible'}
                                                 >Get Loan</Button>
                                             </Td>
                                             <Td>
                                                 <Button 
                                                     size='sm' variant='ghost' color='#211972'
                                                     onClick={()=> repayLoan(lender.loanId)}
+                                                    visibility={lender.state == 0 ? 'hidden' : 'visible'}
                                                 >Repay Loan</Button>
                                             </Td>
                                             <Td>{LoanState[lender.state]}</Td>

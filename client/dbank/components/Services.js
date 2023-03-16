@@ -1,4 +1,4 @@
-import { Box, Button, Flex, GridItem, Heading, Icon, SimpleGrid, Spacer, Text, useToast, VStack } from "@chakra-ui/react"
+import { Box, Button, Flex, GridItem, Heading, Icon, SimpleGrid, Skeleton, Spacer, Text, useToast, VStack } from "@chakra-ui/react"
 import {FaEthereum} from 'react-icons/fa'
 import {FaSearchDollar} from 'react-icons/fa'
 import {RiMoneyDollarCircleFill} from 'react-icons/ri'
@@ -62,7 +62,7 @@ function Service({ heading, text, servicePage}){
 function PayOffService({ heading, text}){
 
   const {account, dbank} = useContext(AccountContext)
-  const [ethBorrowed, setEthBorrowed] = useState('')
+  
 
   const toast = useToast()
   const showToast = () => {
@@ -126,10 +126,39 @@ function PayOffService({ heading, text}){
 }
 
 function P2P(){
+  const {account, lending} = useContext(AccountContext)
+
+  const flaggedUsersQuery = useQuery({
+    queryKey: ['flagged-users'],
+    queryFn: () => lending?.methods. getFlaggedUsers().call({from: account}),
+    onError: (err) => console.log('Error getting contract information: ', err),
+    refetchInterval: 3000,
+  })
+
   return(
     <>
-      <Button leftIcon={<FaSearchDollar/>} colorScheme='whatsapp' as='a' href='/p2pborrow'>Need Money</Button>
-      <Button leftIcon={<RiMoneyDollarCircleFill/>} colorScheme='facebook' as='a' href='/p2pinvest'>Invest Money</Button>
+      {flaggedUsersQuery.isLoading && 
+        <>
+          <Button><Skeleton /></Button>
+          <Button><Skeleton /></Button>
+        </>
+      }
+
+      {
+        flaggedUsersQuery.isError &&
+        <Text>Error getting contract information: {flaggedUsersQuery.error.message}</Text>
+    }
+
+    {flaggedUsersQuery && flaggedUsersQuery.data &&
+      
+      flaggedUsersQuery.data.includes(account) ? 
+      <Text>Account has been flagged for not paying back loan.</Text>:
+      <> 
+        <Button leftIcon={<FaSearchDollar/>} colorScheme='whatsapp' as='a' href='/p2pborrow'>Need Money</Button>
+        <Button leftIcon={<RiMoneyDollarCircleFill/>} colorScheme='facebook' as='a' href='/p2pinvest'>Invest Money</Button>
+      </>
+       
+    }
     </>
   )
 }

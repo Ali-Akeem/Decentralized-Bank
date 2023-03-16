@@ -1,8 +1,8 @@
 import { Box, Button, Heading, IconButton, ListIcon, ListItem, Skeleton, Table, TableContainer, Tbody, Td, Text, Th, Thead, Tr, UnorderedList, useToast } from '@chakra-ui/react'
 import { AccountContext } from "../Contexts/AccountContext"
-import { useContext } from "react"
+import { useContext, useState } from "react"
 import { useQuery, useQueries } from 'react-query'
-import FiFlag from 'react-icons/fi' 
+import {FiFlag} from 'react-icons/fi' 
 import CloseIcon from '@chakra-ui/icons'
 
 
@@ -13,8 +13,8 @@ const P2PInvest = () => {
         1: "ACCEPTING",
         2: "WAITING",
         3: "REPAID",
-    };
 
+    };
 
     const proposalQuery = useQuery({
        queryKey: ['proposals'],
@@ -96,7 +96,9 @@ const P2PInvest = () => {
             }
         }
     }
-   
+
+    const [show, setShow] = useState(true)
+    const [buttonShow, setButtonShow] = useState(true)
 
   return (
     <Box pt={5}>
@@ -150,47 +152,53 @@ const P2PInvest = () => {
                     }
 
                     { proposalQuery.data && proposalQuery.data.map( proposal => {
-                        const date = new Date(proposal.time * 1000)
-                        const dueDate = date.getDate() + '/' + date.getMonth() + '/' + date.getFullYear()
-                        const currentDate = new Date()
-                        return (
-                            <Tr key={proposal.proposalId}>
-                                <Td>{proposal.proposalId}</Td>
-                                <Td>{proposal.borrower}</Td>
-                                <Td>{ web3.utils.fromWei(`${proposal.amount}`, 'ether')} ETH</Td>
-                                <Td>{dueDate}</Td>
-                                <Td>{ currentDate > dueDate && proposal.state === ProposalState[0] &&
-                                        <IconButton
-                                            colorScheme='red' 
-                                            icon={<FiFlag/>}
-                                            onClick = {
-                                                ()=> {
-                                                    flagUser(proposal.proposalId)
-                                                    isDisabled = true
+                        if(account !== proposal.borrower){
+                            const date = new Date(proposal.time * 1000)
+                            const dueDate = date.getDate() + '-' + (date.getMonth() + 1) + '-' + date.getFullYear()
+                            const currentDate = new Date()
+                            return (
+                                <Tr key={proposal.proposalId}>
+                                    <Td>{proposal.proposalId}</Td>
+                                    <Td>{proposal.borrower}</Td>
+                                    <Td>{ web3.utils.fromWei(`${proposal.amount}`, 'ether')} ETH</Td>
+                                    <Td>{dueDate}</Td>
+                                    <Td>{ currentDate.getTime() > date.getTime() && proposal.state == 0 && show &&
+                                            <IconButton
+                                                colorScheme='red'
+                                                variant='ghost' 
+                                                icon={<FiFlag/>}
+                                                onClick = {
+                                                    () => {
+                                                        flagUser(proposal.proposalId)
+                                                        setShow(false)
+                                                    }
                                                 }
-                                            }
-                                        />
-                                    }
-                                </Td>
-                                <Td>
-                                    <Button 
-                                        size='sm' 
-                                        variant='ghost' 
-                                        colorScheme='whatsapp'
-                                        as='a' href={`/p2pgiveloan?borrower=${proposal.proposalId}`}
-                                        visibility={proposal.sendMoney ? 'hidden' : 'visible'}
-                                    >Give Loan</Button>
-                                    <Button
-                                        size='sm' 
-                                        variant='ghost'
-                                        colorScheme='facebook'
-                                        visibility={proposal.sendMoney ? 'visible' : 'hidden'}
-                                        onClick={sendMoney}
-                                    >Send Money</Button>
-                                    </Td>        
-                                <Td>{ProposalState[proposal.state]}</Td>
-                            </Tr>
-                        )
+                                            />
+                                        }
+                                    </Td>
+                                    <Td>
+                                        <Button 
+                                            size='sm' 
+                                            variant='ghost' 
+                                            colorScheme='whatsapp'
+                                            as='a' href={`/p2pgiveloan?borrower=${proposal.proposalId}`}
+                                            visibility={proposal.sendMoney ? 'hidden' : 'visible'}
+                                        >Give Loan</Button>
+                                        <Button
+                                            size='sm' 
+                                            variant='ghost'
+                                            colorScheme='facebook'
+                                            visibility={proposal.sendMoney ? 'visible' : 'hidden'}
+                                            onClick={() => {
+                                                sendMoney
+                                                
+                                            }}
+                                        >Send Money</Button>
+                                        </Td>        
+                                    <Td>{ProposalState[proposal.state]}</Td>
+                                </Tr>
+                            )
+                        } else return
                     })}
                 </Tbody>
             </Table>
