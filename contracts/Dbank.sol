@@ -39,11 +39,15 @@ contract Dbank {
   //   token = _token;
   // }
 
-  function getDepositersInformation() public view returns (uint, uint){
+  function getDepositersInformation() public view returns (uint, uint, uint){
     uint _etherBalance = depositer[msg.sender].etherBalance;
     uint _depositingTime = depositer[msg.sender].depositingTime;
 
-    return (_etherBalance, _depositingTime);
+    uint depositTime = block.timestamp - depositer[msg.sender].depositingTime;
+    uint interestPerSecond = 31668018 * (depositer[msg.sender].etherBalance / 1e18);
+    uint interest = interestPerSecond * depositTime;
+
+    return (_etherBalance, _depositingTime, interest);
   }
 
   function getBorrowersInformation() public view returns (uint, uint, uint){

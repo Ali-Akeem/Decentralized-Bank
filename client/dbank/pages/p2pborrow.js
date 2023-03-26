@@ -3,11 +3,12 @@ import {FaSearchDollar} from 'react-icons/fa'
 import { AccountContext } from "../Contexts/AccountContext"
 import { useState, useContext, useEffect } from "react"
 import { useQuery, useQueries } from 'react-query' 
+// import {BsTrash3} from 'react-icons/bs'
 
 
 const P2PBorrow = () => {
     const { account, lending , web3} = useContext(AccountContext)
-    
+    // const[lenders, setLenders] = useState()    
 
     const LoanState = {
         0: "REPAID",
@@ -22,23 +23,24 @@ const P2PBorrow = () => {
         queryKey: ['lenders'],
         queryFn: () => lending?.methods.getAllPotentialLenders().call({from: account}),
         onError: (err) => console.log('Error getting contract information: ', err),
+        // onSuccess: (data) => setLenders(data),
         refetchInterval: 5000,
     })
 
-    const lenderIds = []
-    lendersQuery.data && lendersQuery?.data.map(lender => lenderIds.push(lender.proposalId))
+    // const lenderIds = []
+    // lendersQuery.data && lendersQuery?.data.map(lender => lenderIds.push(lender.proposalId))
 
-    const proposalToBorrowerQuery = useQueries( lenderIds &&
-        lenderIds?.map(id =>{
-            return {
-                queryKey: ['proposalToBorrower'],
-                queryFn: () => lending?.methods.proposalToBorrower(id).call({from: account}),
-                onError: (err) => console.log('Error getting contract information: ', err),
-                refetchInterval: 1000,
-                enabled: !!lenderIds,
-            }
-        })
-    )
+    // const proposalToBorrowerQuery = useQueries( lenderIds &&
+    //     lenderIds?.map(id =>{
+    //         return {
+    //             queryKey: ['proposalToBorrower'],
+    //             queryFn: () => lending?.methods.proposalToBorrower(id).call({from: account}),
+    //             onError: (err) => console.log('Error getting contract information: ', err),
+    //             refetchInterval: 1000,
+    //             enabled: !!lenderIds,
+    //         }
+    //     })
+    // )
 
 
     const loansQuery = useQuery({
@@ -200,10 +202,10 @@ const P2PBorrow = () => {
         return word.slice(0, 25) + ellipsis + word.slice(-4)
     }
 
-    let lenders = []
-    if(lendersQuery.data !== undefined){
-        lenders = lendersQuery.data
-    } 
+    // const removeLender = (id) => {
+
+    // }
+
 
   return (
     <Box>
@@ -280,6 +282,7 @@ const P2PBorrow = () => {
                         <Th></Th>
                         <Th></Th>
                         <Th>Status</Th>
+                        {/* <Th></Th> */}
                     </Tr>
                 </Thead>
                 <Tbody>
@@ -292,6 +295,7 @@ const P2PBorrow = () => {
                             <Td><Skeleton/></Td>
                             <Td><Skeleton/></Td>
                             <Td><Skeleton/></Td>
+                            {/* <Td><Skeleton/></Td> */}
                         </Tr>
                     }
 
@@ -301,9 +305,9 @@ const P2PBorrow = () => {
                         </Tr>
                     }
 
-                    { lendersQuery && 
+                    { lendersQuery && lendersQuery.data &&
                        
-                        lenders.map(lender => {
+                       lendersQuery.data.map(lender => {
                             if(account !== lender.lender){
                                 
                                 if(lender.loanAmount !== undefined){
@@ -332,6 +336,14 @@ const P2PBorrow = () => {
                                                 >Repay Loan</Button>
                                             </Td>
                                             <Td>{LoanState[lender.state]}</Td>
+                                            {/* <Td>
+                                                <IconButton
+                                                    variant='ghost'
+                                                    colorScheme='red' 
+                                                    icon={<BsTrash3/>}
+                                                    onClick={removeLender(lender.loanId)}
+                                                />
+                                            </Td> */}
                                         </Tr>
                                     )
                                 }else return

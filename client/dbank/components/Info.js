@@ -8,9 +8,10 @@ import { useQuery } from 'react-query'
 const Info = () => {
   const { account, dbank} = useContext(AccountContext)
   const [ accountInfo, setAccountInfo] = useState({
-    ethBalance: '0',
-    ethBorrowed: '0',
-    ethcollateral: '0'
+    ethBalance: 0,
+    interest: 0,
+    ethBorrowed: 0,
+    ethcollateral: 0
   })
 
   const toast = useToast()
@@ -32,7 +33,8 @@ const Info = () => {
     onSuccess: (depositersInfo) => {
       if(depositersInfo !== undefined){
       const balanceEth = web3.utils.fromWei(`${depositersInfo[0]}`, 'ether')
-      setAccountInfo({...accountInfo, ethBalance: balanceEth})
+      const interestEth = web3.utils.fromWei(`${depositersInfo[2]}`, 'ether')
+      setAccountInfo({...accountInfo, ethBalance: balanceEth, interest: interestEth})
       }
     },
     onError: () => showToast(),
@@ -73,13 +75,14 @@ const Info = () => {
     <VStack 
       borderWidth='thin' 
       boxShadow='base' 
-      w='400px' h='470px' 
+      w='400px' h='410px' 
       shouldWrapChildren 
-      pl={3} pt={10} 
+      pl={3} 
       align='start'
       rounded='md' 
       _hover={{borderColor: '#E8963F'}}
     >
+        <br/>
         <Box
           borderWidth='thin' 
           boxShadow='base'
@@ -90,7 +93,6 @@ const Info = () => {
           <Heading color='#211972' size='sm'>Account number:</Heading>
           <Text  color='#211972' size='md' as='bold' opacity={0.5}>{ truncateMiddle(account) }</Text>
         </Box>
-        <br/>
         <Box
           borderWidth='thin' 
           boxShadow='base'
@@ -101,7 +103,16 @@ const Info = () => {
           <Heading color='#211972' size='sm'>Your ETH Balance:</Heading>
           <Text color='#211972' size='md' as='bold' opacity={0.5}>{accountInfo.ethBalance} ETH</Text>
         </Box>
-        <br/>
+        <Box
+          borderWidth='thin' 
+          boxShadow='base'
+          rounded='lg'
+          bg='#EFF1F4'
+          p={2}
+        >
+          <Heading color='#211972' size='sm'>Your ETH Balance + Interest:</Heading>
+          <Text color='#211972' size='md' as='bold' opacity={0.5}>{parseInt(accountInfo.ethBalance) + parseInt(accountInfo.interest)} ETH</Text>
+        </Box>
         <Box
           borderWidth='thin' 
           boxShadow='base'
@@ -112,7 +123,6 @@ const Info = () => {
           <Heading color='#211972' size='sm'>ETH Borrowed:</Heading>
           <Text  color='#211972' size='md' as='bold' opacity={0.5}>{accountInfo.ethBorrowed} ETH</Text>
         </Box>
-        <br/>
         <Box
           borderWidth='thin' 
           boxShadow='base'
