@@ -124,6 +124,18 @@ const P2PBorrow = () => {
     //     }
     // }
 
+    const declineLoan = async(loanID, proposalID) => {
+        if(lending !== undefined){
+            try{
+                await lending?.declineLoan(loanID,proposalID).send({from:account})
+            }catch(error){
+                console.log('Smart contract error: ', error)
+            }
+        }else {
+            showToast()
+        }
+    }
+
     const getLoan = async(loanID,proposalID, amount) => {
         if(lending !== undefined ){
             console.log(`loanID + proposalID, ${loanID} + ${proposalID}`)
@@ -235,7 +247,7 @@ const P2PBorrow = () => {
                         placeholder='Loan Amount'
                         isRequired
                         onChange={
-                            e => setLoanDetails({...loanDetails, loanAmount: e.target.value})
+                            amount => setLoanDetails({...loanDetails, loanAmount: amount})
                         }
                     >
                         <NumberInputField />
@@ -281,6 +293,7 @@ const P2PBorrow = () => {
                         <Th isNumeric>Interest</Th>
                         <Th></Th>
                         <Th></Th>
+                        <Th></Th>
                         <Th>Status</Th>
                         {/* <Th></Th> */}
                     </Tr>
@@ -295,7 +308,7 @@ const P2PBorrow = () => {
                             <Td><Skeleton/></Td>
                             <Td><Skeleton/></Td>
                             <Td><Skeleton/></Td>
-                            {/* <Td><Skeleton/></Td> */}
+                            <Td><Skeleton/></Td>
                         </Tr>
                     }
 
@@ -320,6 +333,16 @@ const P2PBorrow = () => {
                                             <Td>{ truncateMiddle(lender.lender)}</Td>
                                             <Td isNumeric>{amountToETH} ETH</Td>
                                             <Td isNumeric>{interestToETH} %</Td>
+                                            <Td>
+                                                <Button
+                                                    size='sm'
+                                                    variant='ghost'
+                                                    colorScheme='red'
+                                                    onClick={() => declineLoan(lender.loanId,lender.proposalId)}
+                                                >
+                                                    
+                                                </Button>
+                                            </Td>
                                             <Td>
                                                 <Button 
                                                     size='sm' variant='ghost' colorScheme='whatsapp'

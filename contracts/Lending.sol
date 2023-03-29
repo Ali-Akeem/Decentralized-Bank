@@ -18,6 +18,7 @@ contract Lending {
         ACCEPTED,
         WAITING,
         PAID,
+        DECLINED,
         FAILED
     }
 
@@ -99,6 +100,10 @@ contract Lending {
         proposals[_proposalId].state = ProposalState.ACCEPTED;
         potential_lenders[_loanId].state = LoanState.PAID;
         proposals[_proposalId].sendMoney = true;
+    }
+    function declineLoan(uint256 _loanId, uint256 _proposalId) public{
+        potential_lenders[_loanId].state = LoanState.DECLINED;
+        proposals[_proposalId].sendMoney = false;
     }
 
     function sendETHtoContract() public payable {
