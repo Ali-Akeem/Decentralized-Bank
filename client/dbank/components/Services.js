@@ -1,4 +1,4 @@
-import { Box, Button, Flex, GridItem, Heading, Icon, SimpleGrid, Skeleton, Spacer, Text, useToast, VStack } from "@chakra-ui/react"
+import { Box, Button, Flex, GridItem, Heading, HStack, Icon, Input, SimpleGrid, Skeleton, Spacer, Stack, Text, useToast, VStack } from "@chakra-ui/react"
 import {FaEthereum} from 'react-icons/fa'
 import {FaSearchDollar} from 'react-icons/fa'
 import {RiMoneyDollarCircleFill} from 'react-icons/ri'
@@ -25,8 +25,9 @@ export default function Services(){
         servicePage= 'borrow'
       />
       <PayOffService heading='PayOff Loan' text='Interest rate is 10% per second.'/>
-      <GridItem colSpan={2} align='center'><Heading color='#211972' size='sm'>Peer2Peer Lending...</Heading></GridItem>
-      <P2P />
+      {/* <GridItem colSpan={2} align='center'><Heading color='#211972' size='sm'>Peer2Peer Lending...</Heading></GridItem>
+      <P2PLending /> */}
+      
     </SimpleGrid>
   )
 }
@@ -125,7 +126,7 @@ function PayOffService({ heading, text}){
   )
 }
 
-function P2P(){
+function P2PLending(){
   const {account, lending} = useContext(AccountContext)
 
   const flaggedUsersQuery = useQuery({
@@ -154,11 +155,25 @@ function P2P(){
       flaggedUsersQuery.data.includes(account) ? 
       <Text>Account has been flagged for not paying back loan.</Text>:
       <> 
-        <Button leftIcon={<FaSearchDollar/>} colorScheme='whatsapp' as='a' href='/p2pborrow'>Need Money</Button>
-        <Button leftIcon={<RiMoneyDollarCircleFill/>} colorScheme='facebook' as='a' href='/p2pinvest'>Invest Money</Button>
+        <Button leftIcon={<FaSearchDollar/>} colorScheme='whatsapp' as='a' href='/p2pborrow'>Need ETH</Button>
+        <Button leftIcon={<RiMoneyDollarCircleFill/>} colorScheme='facebook' as='a' href='/p2pinvest'>Invest ETH</Button>
       </>
        
     }
     </>
   )
 }
+
+// function P2PTransfer(){
+//   return(
+//     <VStack>
+//       <Input variant='outline' placeholder='Enter receivers account'/>
+//       <Button
+//         leftIcon={<RiMoneyDollarCircleFill/>} 
+//         colorScheme='facebook'
+//       >
+//         Send ETH
+//       </Button>
+//     </VStack>
+//   )
+// }

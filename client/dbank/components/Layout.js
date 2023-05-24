@@ -101,7 +101,7 @@ const Layout = ({ children }) => {
         { typeof blockChainData.account === 'undefined' && 
           <Center mt={10}>
             <CircularProgress isIndeterminate color="#211972" size='400px' thickness='4px'>
-              <CircularProgressLabel>...</CircularProgressLabel>
+              <CircularProgressLabel></CircularProgressLabel>
             </CircularProgress>
           </Center>
         }

@@ -43,9 +43,9 @@ contract Dbank {
     uint _etherBalance = depositer[msg.sender].etherBalance;
     uint _depositingTime = depositer[msg.sender].depositingTime;
 
-    uint depositTime = block.timestamp - depositer[msg.sender].depositingTime;
+    // uint depositTime = block.timestamp - depositer[msg.sender].depositingTime;
     uint interestPerSecond = 31668018 * (depositer[msg.sender].etherBalance / 1e18);
-    uint interest = interestPerSecond * depositTime;
+    uint interest = interestPerSecond * _depositingTime;
 
     return (_etherBalance, _depositingTime, interest);
   }

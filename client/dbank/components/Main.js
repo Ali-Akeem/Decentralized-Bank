@@ -1,5 +1,6 @@
 import { Box, Flex, Heading, Text, VStack } from "@chakra-ui/react"
 import Info from "./Info"
+import P2P from "./P2P"
 import Services from "./Services"
 
 export default function Main (){
@@ -12,7 +13,10 @@ export default function Main (){
             </VStack>
             <Info />
         </Flex>
-        
+        <br/>
+        <Box w='full' align='center'> 
+            <P2P />
+        </Box>
     </VStack>
   )
 }

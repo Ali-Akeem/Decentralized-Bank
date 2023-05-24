@@ -79,7 +79,8 @@ const Info = () => {
       shouldWrapChildren 
       pl={3} 
       align='start'
-      rounded='md' 
+      rounded='md'
+      mt={3} 
       _hover={{borderColor: '#E8963F'}}
     >
         <br/>
