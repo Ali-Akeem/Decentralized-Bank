@@ -17,7 +17,7 @@ borrowers. A Next.js client talks to the contracts through MetaMask.
 It runs against a local development chain with test ETH only.
 
 - `contracts/` - Solidity contracts (`Dbank.sol`, `Lending.sol`)
-- `migrations/` - deploy scripts
+- `scripts/` - deploy script
 - `test/` - contract tests
 - `build/contracts/` - compiled artifacts, committed and imported by the client
 - `client/dbank/` - Next.js 13 pages-router app (Chakra UI, react-query v3, web3.js v1)
