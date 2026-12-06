@@ -1,1 +1,11 @@
 node_modules
+
+# AI Blueprint local workflow files
+.agents/
+.claude/
+blueprint/
+CLAUDE.md
+
+# Hardhat build output
+/artifacts
+/cache

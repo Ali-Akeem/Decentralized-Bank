@@ -2,11 +2,11 @@
   "name": "decentralized-bank",
   "version": "1.0.0",
   "description": "",
-  "main": "truffle-config.js",
-  "directories": {
-    "test": "test"
-  },
+  "main": "hardhat.config.js",
   "scripts": {
+    "compile": "hardhat compile",
+    "node": "hardhat node",
+    "deploy": "hardhat run scripts/deploy.js --network localhost",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -21,6 +21,9 @@
     "web3": "^1.8.1"
   },
   "devDependencies": {
-    "chai-bn": "^0.3.1"
+    "@nomicfoundation/hardhat-ethers": "^3.1.3",
+    "chai-bn": "^0.3.1",
+    "ethers": "^6.17.0",
+    "hardhat": "^2.29.1"
   }
 }
